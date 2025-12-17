@@ -1,0 +1,12 @@
+| #  | Name          | Email                      | Role         | Password |
+|----|---------------|----------------------------|--------------|----------|
+| 1  | Rahul Bajaj   | rahulbajaj@gmail.com       | ADMIN        | welcome  |
+| 2  | Sneha Verma   | snehaverma@gmail.com       | PRINCIPAL    | welcome  |
+| 3  | Amit Malhotra | amitmalhotra@gmail.com     | TEACHER      | welcome  |
+| 4  | Nisha Sharma  | nishasharma@gmail.com      | STUDENT      | welcome  |
+| 5  | Rohit Singh   | rohitsingh@gmail.com       | ALUMNI       | welcome  |
+| 6  | Priya Kapoor  | priyakapoorgmail@gmail.com | LIBRARIAN    | welcome  |
+| 7  | Neha Mehta    | neha.mehta@gmail.com       | MANAGER      | welcome  |
+| 8  | Karan Yadav   | karanyadav@gmail.com       | DRIVER       | welcome  |
+| 9  | Ankit Sethi   | ankitsethi@gmail.com       | ACCOUNTANT   | welcome  |
+| 10 | Meera Iyer    | meeraiyer@gmail.com        | RECEPTIONIST | welcome  |
