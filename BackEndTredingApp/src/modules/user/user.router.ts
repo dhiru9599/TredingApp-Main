@@ -24,7 +24,7 @@ router.patch('/:_id/update-password', authenticate, userController.updatePasswor
  *  AUTHORIZED USER ROUTES (USER, ADMIN, etc.)
  */
 router.post('/list', userController.getAllUsers);
-router.post('/search/query', authenticate, authorizeRole(UserRole.ADMIN, UserRole.MANAGER), userController.searchUsers);
+router.post('/search/query', authenticate, authorizeRole(UserRole.ADMIN), userController.searchUsers);
 router.post('/active/list', authenticate, authorizeRole(UserRole.ADMIN), userController.getActiveUsers);
 router.post('/admin/list', authenticate, authorizeRole(UserRole.ADMIN), userController.getAdminUsers);
 router.post('/role/:role', authenticate, authorizeRole(UserRole.ADMIN), userController.getUsersByRole);

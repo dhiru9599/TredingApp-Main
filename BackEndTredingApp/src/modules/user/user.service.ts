@@ -229,16 +229,16 @@ export class UserService extends BaseService<IUser> {
     active: number;
     inactive: number;
     admins: number;
-    users: number;
+    traders: number;
     recentlyCreated: number;
     recentlyUpdated: number;
   }> {
     try {
       const baseStats = await this.getStats();
 
-      const [admins, users] = await Promise.all([
+      const [admins, traders] = await Promise.all([
         this.count({ role: UserRole.ADMIN }),
-        this.count({ role: UserRole.USER }),
+        this.count({ role: UserRole.TRADER }),
       ]);
 
       return {
@@ -246,7 +246,7 @@ export class UserService extends BaseService<IUser> {
         active: baseStats.active ?? 0,
         inactive: baseStats.inactive ?? 0,
         admins,
-        users,
+        traders,
         recentlyCreated: baseStats.recentlyCreated ?? 0,
         recentlyUpdated: baseStats.recentlyUpdated ?? 0,
       };

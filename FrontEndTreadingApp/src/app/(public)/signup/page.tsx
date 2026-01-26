@@ -2,47 +2,235 @@
 
 import AddCreateUserForm from '@/components/users/common-ui/profile/authForms/CreateUser/AddCreateUserForm';
 import { motion } from 'framer-motion';
-import { GraduationCap, Sparkles, Users, BookOpen, Target } from 'lucide-react';
+import { TrendingUp, BarChart3, LineChart, Zap, Rocket, Shield } from 'lucide-react';
 import React from 'react';
 
 const SignUpPage = () => {
   const features = [
-    { icon: Users, text: 'Connect with peers' },
-    { icon: BookOpen, text: 'Access resources' },
-    { icon: Target, text: 'Track progress' },
+    { icon: TrendingUp, text: 'Real-time Trading' },
+    { icon: BarChart3, text: 'Advanced Analytics' },
+    { icon: LineChart, text: 'Market Insights' },
   ];
 
   return (
-    <div className="min-h-screen w-full relative overflow-hidden">
-      {/* Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,119,198,0.3),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,119,198,0.3),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.2),transparent_50%)]" />
-      </div>
+    <div className="min-h-screen w-full relative overflow-hidden bg-black">
+      {/* Epic Trading Animation Background */}
+      <div className="absolute inset-0">
+        {/* Vibrant Animated Candlesticks - MUCH MORE VISIBLE */}
+        <div className="absolute inset-0 overflow-hidden opacity-80">
+          {[...Array(18)].map((_, i) => {
+            const isGreen = i % 2 === 0;
+            const height = 80 + Math.random() * 150;
+            const wickHeight = height + 40 + Math.random() * 60;
+            return (
+              <motion.div
+                key={`candle-${i}`}
+                className="absolute"
+                style={{
+                  left: `${(i * 5.5) + 1}%`,
+                  bottom: '12%',
+                  width: '6%',
+                  filter: 'drop-shadow(0 0 20px currentColor)',
+                }}
+                initial={{ opacity: 0, y: 100 }}
+                animate={{
+                  opacity: [0.7, 1, 0.7],
+                  y: [0, -50, 0],
+                }}
+                transition={{
+                  duration: 2.5 + Math.random() * 1.5,
+                  repeat: Infinity,
+                  delay: i * 0.15,
+                  ease: "easeInOut"
+                }}
+              >
+                {/* Glowing Wick - BRIGHTER */}
+                <div 
+                  className={`absolute left-1/2 -translate-x-1/2 w-1.5 ${isGreen ? 'bg-emerald-300' : 'bg-red-300'}`}
+                  style={{ 
+                    height: `${wickHeight}px`, 
+                    bottom: 0,
+                    boxShadow: isGreen 
+                      ? '0 0 25px rgba(52, 211, 153, 1), 0 0 50px rgba(52, 211, 153, 0.7), 0 0 75px rgba(52, 211, 153, 0.4)'
+                      : '0 0 25px rgba(248, 113, 113, 1), 0 0 50px rgba(248, 113, 113, 0.7), 0 0 75px rgba(248, 113, 113, 0.4)'
+                  }}
+                />
+                {/* Glowing Candle Body - BRIGHTER */}
+                <div 
+                  className={`absolute left-0 right-0 ${isGreen ? 'bg-emerald-400' : 'bg-red-400'} rounded-lg`}
+                  style={{ 
+                    height: `${height}px`, 
+                    bottom: 0,
+                    boxShadow: isGreen 
+                      ? '0 0 30px rgba(16, 185, 129, 1), 0 0 60px rgba(16, 185, 129, 0.8), 0 0 90px rgba(16, 185, 129, 0.5), inset 0 0 30px rgba(255, 255, 255, 0.3)'
+                      : '0 0 30px rgba(239, 68, 68, 1), 0 0 60px rgba(239, 68, 68, 0.8), 0 0 90px rgba(239, 68, 68, 0.5), inset 0 0 30px rgba(255, 255, 255, 0.3)'
+                  }}
+                />
+              </motion.div>
+            );
+          })}
+        </div>
 
-      {/* Animated Particles */}
-      <div className="absolute inset-0 overflow-hidden">
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-white/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -80, 0],
-              opacity: [0.2, 0.7, 0.2],
-              scale: [1, 1.3, 1],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
+        {/* Intense Price Lines with Glow - MORE VISIBLE */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[...Array(10)].map((_, i) => (
+            <motion.div
+              key={`line-${i}`}
+              className="absolute h-1.5 w-full"
+              style={{
+                background: i % 2 === 0 
+                  ? 'linear-gradient(90deg, transparent, rgba(16, 185, 129, 1), transparent)'
+                  : 'linear-gradient(90deg, transparent, rgba(239, 68, 68, 1), transparent)',
+                top: `${12 + i * 8}%`,
+                boxShadow: i % 2 === 0
+                  ? '0 0 30px rgba(16, 185, 129, 0.9), 0 0 60px rgba(16, 185, 129, 0.5)'
+                  : '0 0 30px rgba(239, 68, 68, 0.9), 0 0 60px rgba(239, 68, 68, 0.5)',
+              }}
+              animate={{
+                x: ['-100%', '100%'],
+                opacity: [0.3, 1, 0.3],
+              }}
+              transition={{
+                duration: 2.5 + i * 0.25,
+                repeat: Infinity,
+                delay: i * 0.25,
+                ease: "linear"
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Large Floating Trading Arrows - SUPER VISIBLE */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[...Array(35)].map((_, i) => {
+            const isUp = i % 2 === 0;
+            return (
+              <motion.div
+                key={`arrow-${i}`}
+                className={`absolute text-5xl font-bold ${isUp ? 'text-emerald-300' : 'text-red-300'}`}
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  filter: isUp 
+                    ? 'drop-shadow(0 0 20px rgba(52, 211, 153, 1)) drop-shadow(0 0 40px rgba(52, 211, 153, 0.7))'
+                    : 'drop-shadow(0 0 20px rgba(248, 113, 113, 1)) drop-shadow(0 0 40px rgba(248, 113, 113, 0.7))',
+                }}
+                animate={{
+                  y: isUp ? [-140, 140] : [140, -140],
+                  opacity: [0.3, 1, 0.3],
+                  scale: [0.7, 1.4, 0.7],
+                }}
+                transition={{
+                  duration: 2.2 + Math.random() * 1.8,
+                  repeat: Infinity,
+                  delay: Math.random() * 2,
+                  ease: "easeInOut"
+                }}
+              >
+                {isUp ? '▲' : '▼'}
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Prominent Price Numbers - MUCH BRIGHTER */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[...Array(25)].map((_, i) => {
+            const price = (Math.random() * 10000).toFixed(2);
+            const isPositive = Math.random() > 0.5;
+            return (
+              <motion.div
+                key={`price-${i}`}
+                className={`absolute font-mono text-xl font-bold ${isPositive ? 'text-emerald-200' : 'text-red-200'}`}
+                style={{
+                  left: `${Math.random() * 90}%`,
+                  top: `${Math.random() * 90}%`,
+                  textShadow: isPositive
+                    ? '0 0 20px rgba(52, 211, 153, 1), 0 0 40px rgba(52, 211, 153, 0.8), 0 0 60px rgba(52, 211, 153, 0.5)'
+                    : '0 0 20px rgba(248, 113, 113, 1), 0 0 40px rgba(248, 113, 113, 0.8), 0 0 60px rgba(248, 113, 113, 0.5)',
+                }}
+                animate={{
+                  y: isPositive ? [0, -200] : [0, 200],
+                  opacity: [0.3, 1, 0.3],
+                }}
+                transition={{
+                  duration: 3 + Math.random() * 1.5,
+                  repeat: Infinity,
+                  delay: Math.random() * 2,
+                  ease: "linear"
+                }}
+              >
+                {isPositive ? '+' : '-'}{price}
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Glowing Particles - SUPER BRIGHT */}
+        <div className="absolute inset-0 overflow-hidden">
+          {[...Array(45)].map((_, i) => (
+            <motion.div
+              key={`particle-${i}`}
+              className="absolute rounded-full"
+              style={{
+                width: `${6 + Math.random() * 12}px`,
+                height: `${6 + Math.random() * 12}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                background: i % 3 === 0 
+                  ? 'rgba(52, 211, 153, 1)' 
+                  : i % 3 === 1 
+                  ? 'rgba(248, 113, 113, 1)'
+                  : 'rgba(251, 191, 36, 1)',
+                boxShadow: i % 3 === 0 
+                  ? '0 0 30px rgba(52, 211, 153, 1), 0 0 60px rgba(52, 211, 153, 0.7)' 
+                  : i % 3 === 1 
+                  ? '0 0 30px rgba(248, 113, 113, 1), 0 0 60px rgba(248, 113, 113, 0.7)'
+                  : '0 0 30px rgba(251, 191, 36, 1), 0 0 60px rgba(251, 191, 36, 0.7)',
+              }}
+              animate={{
+                y: [0, -180, 0],
+                x: [0, Math.random() * 120 - 60, 0],
+                opacity: [0.4, 1, 0.4],
+                scale: [0.6, 1.8, 0.6],
+              }}
+              transition={{
+                duration: 3.5 + Math.random() * 2.5,
+                repeat: Infinity,
+                delay: Math.random() * 3,
+                ease: "easeInOut"
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Trading Grid Pattern - MORE VISIBLE */}
+        <div className="absolute inset-0" style={{
+          backgroundImage: `
+            linear-gradient(rgba(16, 185, 129, 0.15) 2px, transparent 2px),
+            linear-gradient(90deg, rgba(239, 68, 68, 0.15) 2px, transparent 2px)
+          `,
+          backgroundSize: '40px 40px'
+        }} />
+
+        {/* Dynamic Gradient Overlays - LESS DARK */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/40 via-transparent to-red-950/40" />
+        <motion.div 
+          className="absolute inset-0"
+          animate={{
+            background: [
+              'radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.25), transparent 50%)',
+              'radial-gradient(circle at 80% 50%, rgba(239, 68, 68, 0.25), transparent 50%)',
+              'radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.25), transparent 50%)',
+            ]
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
       </div>
 
       {/* Main Content */}
@@ -55,37 +243,66 @@ const SignUpPage = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-white text-xs border border-white/20">
-              <Sparkles className="h-4 w-4" />
-              New to School Campus?
-            </div>
+            <motion.div 
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500/20 to-emerald-600/20 backdrop-blur-md rounded-full text-emerald-300 text-sm font-semibold border border-emerald-500/30 shadow-lg shadow-emerald-500/20"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              style={{
+                boxShadow: '0 0 30px rgba(16, 185, 129, 0.3), inset 0 0 20px rgba(16, 185, 129, 0.1)'
+              }}
+            >
+              <Rocket className="h-4 w-4" />
+              Start Your Trading Journey
+            </motion.div>
 
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
-              Build India&#39;s
-              <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Future
+              Join the Future of
+              <span className="bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 bg-clip-text text-transparent block" style={{
+                textShadow: '0 0 40px rgba(52, 211, 153, 0.3)'
+              }}>
+                Smart Trading
               </span>
             </h1>
 
-            <p className="text-white/80 text-base md:text-lg lg:text-xl max-w-xl">
-              Join schools, empower learning, and transform education from the
-              ground up.
+            <p className="text-gray-300 text-base md:text-lg lg:text-xl max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Create your account and unlock access to advanced trading tools, real-time market data, and professional analytics.
             </p>
 
             <div className="flex flex-wrap justify-center lg:justify-start gap-3">
               {features.map((feature, index) => (
                 <motion.div
                   key={index}
-                  className="flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-white text-xs border border-white/20"
+                  className="flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full text-white text-sm font-medium border border-white/10 hover:border-emerald-500/50 transition-all"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4 + index * 0.1 }}
+                  style={{
+                    boxShadow: '0 0 20px rgba(255, 255, 255, 0.05)'
+                  }}
                 >
-                  <feature.icon className="h-4 w-4" />
+                  <feature.icon className="h-4 w-4 text-emerald-400" />
                   {feature.text}
                 </motion.div>
               ))}
             </div>
+
+            {/* Trust Indicators */}
+            <motion.div
+              className="flex items-center justify-center lg:justify-start gap-6 pt-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8 }}
+            >
+              <div className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-emerald-400" />
+                <span className="text-sm text-gray-400">Secure & Encrypted</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-amber-400" />
+                <span className="text-sm text-gray-400">Instant Access</span>
+              </div>
+            </motion.div>
           </motion.div>
 
           {/* Right Form */}
@@ -95,7 +312,7 @@ const SignUpPage = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl  relative">
+            <div className="backdrop-blur-xl bg-white/10 border border-white/20 rounded-2xl relative">
               <AddCreateUserForm />
             </div>
           </motion.div>

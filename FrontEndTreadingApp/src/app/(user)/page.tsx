@@ -1,8 +1,26 @@
+'use client';
 
-import React from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const Page = () => {
-  return <div>User Root Page</div>;
+  const router = useRouter();
+  
+  useEffect(() => {
+    router.replace('/trading');
+  }, [router]);
+
+  return (
+    <div style={{ 
+      minHeight: '100vh', 
+      display: 'flex', 
+      alignItems: 'center', 
+      justifyContent: 'center',
+      color: '#94a3b8'
+    }}>
+      Redirecting to trading...
+    </div>
+  );
 };
 
 export default Page;

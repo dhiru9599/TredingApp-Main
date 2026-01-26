@@ -1,114 +1,154 @@
-  'use client';
+'use client';
 
-  import React from 'react';
-  import LoginUserForm, { ILoginFormValues } from './LoginUserForm';
-  import { useLoginUser } from '@/service/UserService';
-  import { FormikHelpers } from 'formik';
-  import { toast } from 'sonner';
-  import { useRouter } from 'next/navigation';
-  import { useDispatch } from 'react-redux';
-  import { AppDispatch } from '@/store';
-  import { loginSuccess } from '@/store/auth/AuthenticationSlice';
+import React from 'react';
+import { useLoginUser } from '@/service/UserService';
+import { useDispatch } from 'react-redux';
+import { setTokens } from '@/store/auth/AuthenticationSlice';
+import { useRouter } from 'next/navigation';
+import { Form, Input, Button, Card, Typography, message } from 'antd';
+import { UserOutlined, LockOutlined } from '@ant-design/icons';
 
-  const AddLoginUserForm = () => {
-    const loginUser = useLoginUser();
-    const router = useRouter();
-    const dispatch = useDispatch<AppDispatch>();
+const { Title, Text } = Typography;
 
-    const initialValues: ILoginFormValues = {
-      email: '',
-      password: '',
-    };
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
 
-    const handleSubmit = async (
-      values: ILoginFormValues,
-      actions: FormikHelpers<ILoginFormValues>
-    ) => {
-      try {
-        const response = await loginUser.mutateAsync(values);
-        const userData = response.data;
-        const tokenData = response.tokens || {
-          accessToken: response.accessToken,
-          refreshToken: response.refreshToken,
-        };
+const AddLoginUserForm: React.FC = () => {
+  const [form] = Form.useForm();
+  const loginMutation = useLoginUser();
+  const dispatch = useDispatch();
+  const router = useRouter();
 
-        if (userData) {
-          dispatch(
-            loginSuccess({
-              user: userData,
-              tokens:
-                tokenData?.accessToken && tokenData?.refreshToken
-                  ? {
-                      accessToken: tokenData.accessToken,
-                      refreshToken: tokenData.refreshToken,
-                    }
-                  : undefined,
-            })
-          );
-        } else {
-          console.warn('No user data found in response');
-          toast.error('Login failed: No user data received');
-          return;
-        }
+  const handleSubmit = async (values: LoginFormValues) => {
+    try {
+      const response = await loginMutation.mutateAsync(values);
+      
+      if (response.success && response.tokens) {
+        // Store tokens in Redux
+        dispatch(setTokens({
+          accessToken: response.tokens.accessToken,
+          refreshToken: response.tokens.refreshToken,
+        }));
 
-        if (typeof window !== 'undefined' && tokenData?.accessToken) {
-          try {
-            localStorage.setItem('auth-tokens', JSON.stringify(tokenData));
-          } catch (error) {
-            console.warn('Failed to store tokens in localStorage');
-          }
-        }
-
-        // Success toast with modern styling
-        toast.success(response.message || 'Welcome back! Login successful 🎉', {
-          duration: 3000,
-          style: {
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            color: 'white',
-          },
-        });
-
-        setTimeout(() => {
-          router.push('/');
-        }, 100);
-      } catch (err: any) {
-        console.error('Login error:', err);
-
-        const errorMessage =
-          err?.response?.data?.message || err?.message || 'Login failed';
-
-        // Error toast with modern styling
-        toast.error(errorMessage, {
-          duration: 4000,
-          style: {
-            background: 'linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            color: 'white',
-          },
-        });
-
-        if (err?.response?.data?.errors) {
-          const errors = err.response.data.errors;
-          Object.keys(errors).forEach((field) => {
-            actions.setFieldError(field, errors[field]);
-          });
-        } else {
-          actions.setFieldError('email', ' ');
-          actions.setFieldError('password', errorMessage);
-        }
-      } finally {
-        actions.setSubmitting(false);
+        // Store in localStorage for persistence
+        localStorage.setItem('auth-tokens', JSON.stringify(response.tokens));
+        
+        message.success('Login successful!');
+        
+        // Redirect to trading page
+        router.push('/trading');
       }
-    };
-
-    return (
-      <LoginUserForm
-        initialValues={initialValues}
-        handleSubmit={handleSubmit}
-        isSubmitting={loginUser.isPending}
-      />
-    );
+    } catch (error: any) {
+      message.error(error.message || 'Login failed. Please try again.');
+    }
   };
 
-  export default AddLoginUserForm;
+  return (
+    <Card
+      style={{
+        maxWidth: '450px',
+        width: '100%',
+        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.95) 100%)',
+        border: '1px solid #334155',
+        borderRadius: '16px',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+      }}
+      styles={{ body: { padding: '40px' } }}
+    >
+      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+        <Title level={2} style={{ color: '#f1f5f9', margin: 0, marginBottom: '8px' }}>
+          Welcome Back
+        </Title>
+        <Text style={{ color: '#94a3b8', fontSize: '15px' }}>
+          Login to start trading
+        </Text>
+      </div>
+
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        requiredMark={false}
+      >
+        <Form.Item
+          name="email"
+          rules={[
+            { required: true, message: 'Please enter your email' },
+            { type: 'email', message: 'Please enter a valid email' },
+          ]}
+        >
+          <Input
+            prefix={<UserOutlined style={{ color: '#64748b' }} />}
+            placeholder="Email"
+            size="large"
+            style={{
+              background: 'rgba(15, 23, 42, 0.6)',
+              border: '1px solid #334155',
+              color: '#f1f5f9',
+            }}
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="password"
+          rules={[
+            { required: true, message: 'Please enter your password' },
+            { min: 6, message: 'Password must be at least 6 characters' },
+          ]}
+        >
+          <Input.Password
+            prefix={<LockOutlined style={{ color: '#64748b' }} />}
+            placeholder="Password"
+            size="large"
+            style={{
+              background: 'rgba(15, 23, 42, 0.6)',
+              border: '1px solid #334155',
+              color: '#f1f5f9',
+            }}
+          />
+        </Form.Item>
+
+        <Form.Item style={{ marginBottom: '16px' }}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            size="large"
+            block
+            loading={loginMutation.isPending}
+            style={{
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              border: 'none',
+              height: '48px',
+              fontSize: '16px',
+              fontWeight: 600,
+              borderRadius: '8px',
+              boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            Login
+          </Button>
+        </Form.Item>
+
+        <div style={{ textAlign: 'center' }}>
+          <Text style={{ color: '#94a3b8', fontSize: '14px' }}>
+            Don't have an account?{' '}
+            <a
+              href="/signup"
+              style={{
+                color: '#10b981',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              Sign up
+            </a>
+          </Text>
+        </div>
+      </Form>
+    </Card>
+  );
+};
+
+export default AddLoginUserForm;

@@ -2,8 +2,8 @@ import AppProviders from '@/lib/providers/AppProviders';
 import './globals.css';
 
 export const metadata = {
-  title: 'School Campus',
-  description: 'Campus Management System',
+  title: 'Binary Trading Platform',
+  description: 'Advanced Binary Options Trading Platform',
 };
 
 export default function RootLayout({

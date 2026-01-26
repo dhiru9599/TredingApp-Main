@@ -1,29 +1,18 @@
 export enum UserRole {
-  // Core
-  USER = 'USER',
   ADMIN = 'ADMIN',
+  TRADER = 'TRADER',
+}
 
-  // Academic
-  STUDENT = 'STUDENT',
-  TEACHER = 'TEACHER',
-  PRINCIPAL = 'PRINCIPAL',
-  MANAGER = 'MANAGER',
-  LIBRARIAN = 'LIBRARIAN',
-  GUARDIAN = 'GUARDIAN',
-  ALUMNI = 'ALUMNI',
-
-  // Admin Support
-  ACCOUNTANT = 'ACCOUNTANT',
-  RECEPTIONIST = 'RECEPTIONIST',
-  DRIVER = 'DRIVER',
+export enum AccountType {
+  DEMO = 'DEMO',
+  REAL = 'REAL',
 }
 
 export enum AccessScope {
   DEV = 'DEV',
-  SCHOOL = 'SCHOOL',
-  COLLEGE = 'COLLEGE',
-  ORGANIZATION = 'ORG',
+  PLATFORM = 'PLATFORM',
 }
+
 
 /** Full life‑cycle & security status for a user account */
 export enum UserStatus {

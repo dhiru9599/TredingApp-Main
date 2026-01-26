@@ -16,24 +16,13 @@ const Page = () => {
   const isInitialized = useSelector(selectIsAuthInitialized);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const role = user?.role;
-  // Redirect authenticated users
+  // Redirect authenticated users to trading page
   useEffect(() => {
     if (!isInitialized || !isAuthenticated) return;
 
-    switch (role) {
-      case 'ADMIN':
-        router.replace('/admin/dashboard');
-        break;
-      case 'STUDENT':
-        router.replace('/student');
-        break;
-      case 'USER':
-        router.replace('/');
-        break;
-      default:
-        router.replace('/login');
-    }
-  }, [isInitialized, isAuthenticated, role, router]);
+    // All authenticated users go to trading page
+    router.replace('/trading');
+  }, [isInitialized, isAuthenticated, router]);
 
   if (!isInitialized) {
     return (
@@ -57,15 +46,13 @@ const Page = () => {
     );
   }
 
+  // If user is authenticated, but redirect hasn't happened yet
+  return (
+    <div className="min-h-screen w-full flex justify-center items-center">
+      <p className="text-muted-foreground">Redirecting...</p>
+    </div>
+  );
 
-
-  if (role === 'USER') {
-    return (
-      <div className="min-h-screen w-full flex justify-center items-center">
-        <p className="text-muted-foreground">Welcome to the School Campus</p>
-      </div>
-    );
-}
 
   // If user is authenticated, but redirect hasn't happened yet
   return (

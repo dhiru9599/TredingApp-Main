@@ -6,16 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
-  Home,
-  Users,
-  Calendar,
-  ClipboardList,
-  BookOpen,
-  Bell,
-  MessageSquare,
+  TrendingUp,
+  Wallet,
+  History,
+  BarChart3,
+  Gift,
   Settings,
-  School,
   LogOut,
+  User,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearAuth, selectCurrentUser } from '@/store/auth/AuthenticationSlice';
@@ -24,21 +22,15 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 const navigationItems = [
-  { icon: Home, label: 'Dashboard', href: '/dashboard', active: true },
-  { icon: BookOpen, label: 'Courses', href: '/courses' },
-  {
-    icon: ClipboardList,
-    label: 'Assignments',
-    href: '/assignments',
-    badge: '3',
-  },
-  { icon: Calendar, label: 'Schedule', href: '/schedule' },
-  { icon: MessageSquare, label: 'Messages', href: '/messages', badge: '5' },
-  { icon: Bell, label: 'Notifications', href: '/notifications', badge: '2' },
+  { icon: TrendingUp, label: 'Trading', href: '/trading', active: true },
+  { icon: Wallet, label: 'Wallets', href: '/wallets' },
+  { icon: History, label: 'Trade History', href: '/history' },
+  { icon: BarChart3, label: 'Analytics', href: '/analytics' },
+  { icon: Gift, label: 'Promotions', href: '/promotions' },
 ];
 
 const settingsItems = [
-  { icon: Users, label: 'Profile', href: '/profile' },
+  { icon: User, label: 'Profile', href: '/profile' },
   { icon: Settings, label: 'Settings', href: '/settings' },
 ];
 
@@ -48,18 +40,24 @@ const LeftNavigation = () => {
   const dispatch = useDispatch();
 
   const getUserInitials = () => {
-    if (!user) return 'US';
-    return `${user.name.first[0]}${user.name.last[0]}`.toUpperCase();
+    if (!user || !user.name) return 'TR';
+    const firstName = user.name.first || user.name;
+    const lastName = user.name.last || '';
+    if (typeof firstName === 'string' && typeof lastName === 'string') {
+      return `${firstName[0]}${lastName[0] || ''}`.toUpperCase();
+    }
+    return 'TR';
   };
 
   const getUserName = () => {
-    if (!user) return 'User';
-    return `${user.name.first} ${user.name.last}`;
+    if (!user || !user.name) return 'Trader';
+    if (typeof user.name === 'string') return user.name;
+    return `${user.name.first || ''} ${user.name.last || ''}`.trim() || 'Trader';
   };
 
   const getUserRole = () => {
-    if (!user) return 'Student';
-    return user.role.charAt(0) + user.role.slice(1).toLowerCase();
+    if (!user) return 'Trader';
+    return user.role ? user.role.charAt(0) + user.role.slice(1).toLowerCase() : 'Trader';
   };
 
   const handleLogout = useCallback(() => {
@@ -79,9 +77,9 @@ const LeftNavigation = () => {
           transition={{ duration: 0.3 }}
           className="flex items-center gap-2"
         >
-          <School className="h-6 w-6 text-primary" />
+          <TrendingUp className="h-6 w-6 text-primary" />
           <h1 className="text-xl font-semibold text-foreground">
-            School Campus
+            Binary Trading
           </h1>
         </motion.div>
       </div>
@@ -106,11 +104,6 @@ const LeftNavigation = () => {
               <Link href={item.href}>
                 <item.icon className="h-4 w-4 text-muted-foreground" />
                 <span>{item.label}</span>
-                {item.badge && (
-                  <Badge className="ml-auto bg-primary/10 text-primary">
-                    {item.badge}
-                  </Badge>
-                )}
               </Link>
             </Button>
           </motion.div>
@@ -164,7 +157,7 @@ const LeftNavigation = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="h-5 w-8 text-muted-foreground hover:text-destructive"
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
             onClick={handleLogout}
           >
             <LogOut className="w-4 h-4" />
