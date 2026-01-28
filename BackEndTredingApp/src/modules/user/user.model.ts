@@ -91,6 +91,39 @@ export class IUser extends BaseModel {
 
   @prop({ type: Number, default: 0 })
   totalWithdrawn!: number;
+
+  // KYC & Compliance
+  @prop({ type: Boolean, default: false })
+  kycVerified!: boolean;
+
+  @prop({ type: String, enum: ['PENDING', 'APPROVED', 'REJECTED', 'NOT_SUBMITTED'], default: 'NOT_SUBMITTED' })
+  kycStatus?: string;
+
+  @prop({ type: Date })
+  kycVerifiedAt?: Date;
+
+  @prop({ type: String })
+  kycRejectionReason?: string;
+
+  // Account Security
+  @prop({ type: Boolean, default: false })
+  isSuspended!: boolean;
+
+  @prop({ type: String })
+  suspensionReason?: string;
+
+  @prop({ type: Date })
+  suspendedAt?: Date;
+
+  // Withdrawal Limits
+  @prop({ type: Number, default: 10000 })
+  dailyWithdrawalLimit!: number;
+
+  @prop({ type: Number, default: 50000 })
+  monthlyWithdrawalLimit!: number;
+
+  @prop({ type: Number, default: 10 })
+  minWithdrawalAmount!: number;
 }
 
 export const UserModel = getModelForClass(IUser);

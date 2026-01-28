@@ -6,13 +6,15 @@ import {
   BarChart3,
   Gift,
   User,
-  LogOut
+  LogOut,
+  TestTube
 } from 'lucide-react';
 
 // Trading Platform Navigation
 export const tradingNavigationItems = [
   { icon: TrendingUp, label: 'Trading', href: '/trading', active: true },
   { icon: Wallet, label: 'Wallets', href: '/wallets' },
+  { icon: TestTube, label: 'Wallet Test', href: '/wallet-test' },
   { icon: History, label: 'Trade History', href: '/history' },
   { icon: BarChart3, label: 'Analytics', href: '/analytics' },
   { icon: Gift, label: 'Promotions', href: '/promotions' },

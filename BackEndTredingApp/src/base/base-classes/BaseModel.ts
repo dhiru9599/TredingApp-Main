@@ -23,6 +23,7 @@ export class BaseModel {
   @prop({ _id: false, type: RelUser })
   updatedBy?: RelUser;
 
-  @prop({ _id: false, type: RelOrganisation })
-  organisation?: RelOrganisation;
+  // Mongoose timestamps (automatically added when timestamps: true in schema options)
+  createdAt?: Date;
+  updatedAt?: Date;
 }

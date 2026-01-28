@@ -53,11 +53,11 @@ export const authenticate = async (
       _id: user._id.toString(),
       role: user.role || 'USER',
       name: user.name?.toString() || undefined,
-      // Add organisation information if it exists
-      organisation: user.organisation ? {
-        _id: (user.organisation as any)._id.toString(),
-        name: (user.organisation as any).name
-      } : undefined
+      // Organisation field removed - not present in User model
+      // organisation: user.organisation ? {
+      //   _id: (user.organisation as any)._id.toString(),
+      //   name: (user.organisation as any).name
+      // } : undefined
     };
 
     console.log('Set req.user in middleware:', req.user);

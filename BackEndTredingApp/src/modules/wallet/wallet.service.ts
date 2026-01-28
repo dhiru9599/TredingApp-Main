@@ -3,6 +3,9 @@ import { TransactionService } from '../transaction/transaction.service';
 import { TransactionType, TransactionStatus, AccountType } from '../transaction/transaction.model';
 import { PromoCodeModel } from '../promo/promo.model';
 import { PromoUsageModel } from '../promo/promo-usage.model';
+import { LedgerService } from '../ledger/ledger.service';
+import { WalletType } from '../ledger/ledger.model';
+import { BonusEngine } from '../bonus/bonus-engine.service';
 
 interface WalletBalances {
   depositBalance: number;
@@ -22,9 +25,13 @@ interface TradeAllocation {
 
 export class WalletService {
   private transactionService: TransactionService;
+  private ledgerService: LedgerService;
+  private bonusEngine: BonusEngine;
 
   constructor() {
     this.transactionService = new TransactionService();
+    this.ledgerService = new LedgerService();
+    this.bonusEngine = new BonusEngine();
   }
 
   /**
@@ -84,78 +91,14 @@ export class WalletService {
       let wageringRequired = 0;
       let promoCodeId: string | undefined;
 
-      // Process promo code if provided
+      // Process promo code via Bonus Engine
       if (promoCode && accountType === AccountType.REAL) {
-        const promo = await PromoCodeModel.findOne({ 
-          code: promoCode.toUpperCase(),
-          status: 'ACTIVE'
-        });
-
-        if (!promo) {
-          throw new Error('Invalid or inactive promo code');
+        const bonusCalc = await this.bonusEngine.applyDepositBonus(userId, amount, promoCode);
+        if (bonusCalc) {
+          bonusAmount = bonusCalc.bonusAmount;
+          wageringRequired = bonusCalc.wageringRequired;
+          promoCodeId = bonusCalc.promoCodeId;
         }
-
-        // Validate promo code
-        const now = new Date();
-        if (promo.validFrom && now < promo.validFrom) {
-          throw new Error('Promo code not yet valid');
-        }
-        if (promo.validUntil && now > promo.validUntil) {
-          throw new Error('Promo code has expired');
-        }
-
-        if (amount < promo.minDeposit) {
-          throw new Error(`Minimum deposit for this promo code is ${promo.minDeposit}`);
-        }
-
-        if (promo.maxDeposit && amount > promo.maxDeposit) {
-          throw new Error(`Maximum deposit for this promo code is ${promo.maxDeposit}`);
-        }
-
-        // Check if user has already used this promo
-        const usageCount = await PromoUsageModel.countDocuments({
-          userId,
-          promoCodeId: promo._id.toString(),
-        });
-
-        if (usageCount >= promo.usageLimit) {
-          throw new Error('You have already used this promo code the maximum number of times');
-        }
-
-        // Check if first deposit only
-        if (promo.isFirstDepositOnly && user.totalDeposited > 0) {
-          throw new Error('This promo code is only valid for first deposits');
-        }
-
-        // Check total usage limit
-        if (promo.totalUsageLimit && promo.totalUsageCount >= promo.totalUsageLimit) {
-          throw new Error('This promo code has reached its usage limit');
-        }
-
-        // Calculate bonus
-        bonusAmount = (amount * promo.bonusPercentage) / 100;
-        if (promo.maxBonusAmount && bonusAmount > promo.maxBonusAmount) {
-          bonusAmount = promo.maxBonusAmount;
-        }
-
-        wageringRequired = bonusAmount * promo.wageringMultiplier;
-        promoCodeId = promo._id.toString();
-
-        // Update promo code usage count
-        promo.totalUsageCount += 1;
-        await promo.save();
-
-        // Create promo usage record
-        await PromoUsageModel.create({
-          userId,
-          promoCodeId: promo._id.toString(),
-          code: promo.code,
-          depositAmount: amount,
-          bonusAmount,
-          wageringRequired,
-          wageringCompleted: 0,
-          isWageringComplete: false,
-        });
       }
 
       const isDemo = accountType === AccountType.DEMO;
@@ -182,6 +125,20 @@ export class WalletService {
 
       await user.save();
 
+      // Record in Ledger (immutable audit trail)
+      await this.ledgerService.recordEntry({
+        userId,
+        walletType: WalletType.DEPOSIT,
+        accountType,
+        transactionType: TransactionType.DEPOSIT,
+        amount, // positive = credit
+        metadata: {
+          description: 'Deposit to account',
+          promoCode: promoCode || undefined,
+        },
+        initiatedBy: userId,
+      });
+
       // Create deposit transaction
       await this.transactionService.createTransaction({
         userId,
@@ -197,6 +154,21 @@ export class WalletService {
 
       // Create bonus transaction if applicable
       if (bonusAmount > 0) {
+        // Record bonus in Ledger
+        await this.ledgerService.recordEntry({
+          userId,
+          walletType: WalletType.BONUS,
+          accountType,
+          transactionType: TransactionType.BONUS_CREDITED,
+          amount: bonusAmount,
+          metadata: {
+            description: `Bonus from promo code ${promoCode}`,
+            promoCode,
+            wageringRequired,
+          },
+          initiatedBy: 'SYSTEM',
+        });
+
         await this.transactionService.createTransaction({
           userId,
           type: TransactionType.BONUS_CREDITED,
@@ -246,15 +218,37 @@ export class WalletService {
         throw new Error('User not found');
       }
 
+      // Enhanced withdrawal validation via Bonus Engine
+      const eligibility = await this.bonusEngine.canWithdraw(userId, amount, accountType);
+      if (!eligibility.allowed) {
+        throw new Error(eligibility.reason || 'Withdrawal not allowed');
+      }
+
+      // Check winning balance
       if (user.winningBalance < amount) {
         throw new Error('Insufficient winning balance for withdrawal');
       }
 
+      // Process withdrawal
       const balanceBefore = user.winningBalance;
       user.winningBalance -= amount;
       user.totalWithdrawn += amount;
       await user.save();
 
+      // Record in Ledger (debit)
+      await this.ledgerService.recordEntry({
+        userId,
+        walletType: WalletType.WINNING,
+        accountType,
+        transactionType: TransactionType.WITHDRAWAL,
+        amount: -amount, // negative for debit
+        metadata: {
+          description: 'Withdrawal from winning wallet',
+        },
+        initiatedBy: userId,
+      });
+
+      // Create transaction record
       const transaction = await this.transactionService.createTransaction({
         userId,
         type: TransactionType.WITHDRAWAL,
